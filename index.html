@@ -70,7 +70,7 @@
 <p class="muted">시간 입력 시 근무·야간·연가 값은 자동 계산됩니다. 휴일 증감은 별도로 입력할 수 있습니다.</p></details>
 <label><input type="checkbox" id="temporaryHoliday"> 임시공휴일로 지정</label><button type="button" id="saveHoliday">공휴일 설정 저장</button>
 <div class="actions"><button type="button" id="cancelAdjust">취소</button><button class="primary">변동사항 추가</button></div><p id="adjustStatus" role="status"></p></form></dialog>
-<dialog id="extraDialog" aria-labelledby="extraTitle"><h2 id="extraTitle">기타 수당 계산기</h2><div class="grid"><label class="date-field">지급기준일<input id="extraDate" type="date" required></label><label>계급<select id="extraRank"></select></label><label>호봉<select id="extraStep"></select></label>
+<dialog id="extraDialog" aria-labelledby="extraTitle"><h2 id="extraTitle" tabindex="-1" autofocus>기타 수당 계산기</h2><div class="grid"><label class="date-field">지급기준일<input id="extraDate" type="date" required></label><label>계급<select id="extraRank"></select></label><label>호봉<select id="extraStep"></select></label>
 <label>근무연수<input id="seniority" type="number" min="0" max="60" step="1"></label>
 <label>연가보상일수<input id="leaveDays" type="number" min="0" max="20" step="0.01" value="0"></label>
 <label>정근수당 지급률<select id="seniorityRate"><option value="auto">자동</option><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option></select></label></div>
