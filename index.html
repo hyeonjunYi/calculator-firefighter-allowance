@@ -1,0 +1,573 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>소방공무원 교대근무 수당 계산기</title>
+<link rel="icon" type="image/svg+xml" href="./calculator.svg">
+<link rel="stylesheet" href="./style.css">
+<header><div class="header-inner"><h1 class="app-title"><img src="./calculator.svg" width="32" height="32" alt="">소방공무원 교대근무 수당 계산기</h1><div class="header-actions"><button type="button" id="openProfile">내 근무정보</button><button type="button" id="openSync">기기 연동</button><button type="button" id="openExtra" aria-haspopup="dialog">기타 수당 계산기</button></div></div></header>
+<main><section><h2>근무기준</h2><p id="currentProfile" class="muted"></p><div class="grid">
+<label>조회 연도<input id="year" type="number" min="2026" max="9999" step="1" inputmode="numeric" required></label><input id="month" type="hidden" value="2026-12">
+<label>기본 근무 형태<select id="mode"><option value="ddb">당비비</option><option value="jyn">주야비비</option></select></label>
+<label>기본 팀<select id="team"><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select></label>
+<label>기본 계급<select id="rank"><option>소방사</option><option>소방교</option><option>소방장</option><option>소방위</option><option>소방경</option><option>소방령</option></select></label>
+</div><p class="muted">2026년 12월 2일 근무표에서 순환합니다. 적용일별 내 근무정보가 등록되어 있으면 달력과 집계에 우선 적용합니다.</p>
+</section>
+<section id="projectionPanel" hidden>
+<h2 id="projectionTitle">예상 수당 설정</h2>
+<p id="projectionBasis"></p>
+<form id="raiseForm"><div class="grid"><label>봉급 인상률 (%)<input id="raiseInput" type="number" min="-99.99" max="100" step="0.01" inputmode="decimal" placeholder="예: 3.00"></label></div>
+<div class="actions"><button class="primary">인상률 저장</button><button id="clearRaise" type="button">인상률 지우기</button></div></form>
+<p id="projectionCalendar" class="muted"></p>
+</section>
+<section aria-labelledby="resultTitle">
+<h2 id="resultTitle">월별 예상 수당</h2>
+<nav id="months" aria-label="조회 월"></nav>
+<p id="calendarHint" class="muted">날짜를 눌러 변동사항을 입력하세요.</p>
+<div id="calendar" class="cal" role="group" aria-label="근무 달력" aria-describedby="calendarHint"></div>
+<div id="results" class="cards" aria-live="polite"></div>
+<details open><summary>산출 근거</summary><p id="formula" class="muted"></p></details>
+</section>
+<section><h2 id="annualTitle">연간 수당 리포트</h2><p class="muted" id="annualNote"></p><div class="chart-scroll" tabindex="0" role="region" aria-label="월별 수당 그래프"><div id="chart" class="chart"></div></div></section>
+<footer><p id="storageStatus" role="status">입력 내용은 이 기기에 저장됩니다.</p><a href="https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/">인사혁신처 2026년 봉급표</a> · <a href="https://www.nabo.go.kr/board/file/down.do?fid=33319644#page=34">국회예산정책처 2027년 예산안 분석</a> · <a href="https://astro.kasi.re.kr/kor/life/post/almanac?search_year=2027">공휴일 기준</a></footer></main>
+<dialog id="profileDialog" aria-labelledby="profileTitle">
+<h2 id="profileTitle">내 근무정보</h2>
+<form id="recordForm"><div class="grid">
+<label>사용 중인 기록<select id="recordName"></select></label>
+<label>이름 또는 별명<input id="newName" maxlength="40" autocomplete="off" required></label>
+</div><div class="actions"><button type="submit">이름으로 기록 열기</button></div></form>
+<p class="muted">같은 이름으로 저장한 기록이 있으면 해당 기록을 엽니다. 동명이인은 별명으로 구분하세요.</p>
+<p class="muted">호봉이 바뀌는 날을 적용일로 지정해 새 이력을 저장하세요. 예를 들어 10월 1일로 저장하면 그날부터 새 호봉을 적용합니다.</p>
+<form id="profileForm"><div class="grid">
+<label>계급·호봉·근무 적용일<input id="effective" type="date" min="2026-01-01" max="9999-12-31" required></label>
+<label>근무 형태<select id="profileMode"><option value="ddb">당비비</option><option value="jyn">주야비비</option></select></label>
+<label>팀<select id="profileTeam"></select></label><label>계급<select id="profileRank"></select></label>
+<label>호봉<select id="profileStep"></select></label>
+</div>
+<fieldset><legend>근속기간</legend>
+<p class="muted">인사시스템에서 확인한 날짜와 근속기간을 입력하세요. 기준일은 오늘이 기본값입니다.</p>
+<div class="grid">
+<label>근속기간 기준일<input id="serviceDate" type="date" required></label>
+<label>년<input id="profileYears" type="number" min="0" max="60" step="1" required></label>
+<label>개월<input id="profileMonths" type="number" min="0" max="11" step="1" value="0" required></label>
+<label>일<input id="profileDays" type="number" min="0" max="30" step="1" value="0" required></label>
+</div></fieldset><div class="actions"><button type="button" data-close="profileDialog">닫기</button><button class="primary">근무정보 저장</button></div></form>
+<h3>적용 이력</h3><ul id="profileHistory"></ul></dialog>
+<dialog id="syncDialog" aria-labelledby="syncTitle"><h2 id="syncTitle">기기 연동</h2>
+<p id="syncRecord" class="muted"></p><p id="syncStatus" role="status">Firebase 연결 설정을 확인하고 있습니다.</p>
+<form id="authForm" hidden><div class="grid"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="password" type="password" autocomplete="current-password" required></label></div><div class="actions"><button class="primary">로그인</button></div></form>
+<div id="syncActions" class="actions" hidden><button id="pullCloud">클라우드 기록 불러오기</button><button id="pushCloud" class="primary">클라우드에 저장</button><button id="logout">로그아웃</button></div>
+<div class="actions"><button data-close="syncDialog">닫기</button></div></dialog>
+<dialog id="adjustDialog" aria-labelledby="adjustTitle"><h2 id="adjustTitle">변동사항 입력</h2><p id="entriesEmpty" class="muted">이 날짜에 입력한 내역이 없습니다.</p><ul id="entries"></ul><form id="adjust"><div class="grid"><input id="date" type="hidden">
+<label>구분<select id="kind"><option>초과근무</option><option>보강근무</option><option>연가</option><option>교육</option><option>출장</option><option>기타</option></select></label>
+<label>시작 시간<input id="startTime" type="time"></label><label>종료 시간<input id="endTime" type="time"></label>
+</div><p class="muted">종료가 시작보다 이르면 다음 날로 계산합니다. 야간은 22:00~06:00, 연가는 8시간을 1일로 환산합니다. 연가는 근무시간에서 차감하고, 그 밖의 시간 기록은 근무시간에 더합니다.</p>
+<output id="timePreview" aria-live="polite"></output>
+<details><summary>수동 조정</summary><div class="grid">
+<label>연가 사용(일)<input id="usedLeave" type="number" min="0" max="1" step="0.01" value="0"></label>
+<label>총 근무 증감(분)<input id="workDelta" type="number" step="1" value="0"></label>
+<label>야간 증감(분)<input id="nightDelta" type="number" step="1" value="0"></label>
+<label>휴일 증감(일)<input id="holidayDelta" type="number" step="1" value="0"></label></div>
+<p class="muted">시간 입력 시 근무·야간·연가 값은 자동 계산됩니다. 휴일 증감은 별도로 입력할 수 있습니다.</p></details>
+<label><input type="checkbox" id="temporaryHoliday"> 임시공휴일로 지정</label><button type="button" id="saveHoliday">공휴일 설정 저장</button>
+<div class="actions"><button type="button" id="cancelAdjust">취소</button><button class="primary">변동사항 추가</button></div><p id="adjustStatus" role="status"></p></form></dialog>
+<dialog id="extraDialog" aria-labelledby="extraTitle"><h2 id="extraTitle">기타 수당 계산기</h2><div class="grid"><label>지급기준일<input id="extraDate" type="date" required></label><label>계급<select id="extraRank"></select></label><label>호봉<select id="extraStep"></select></label>
+<label>근무연수<input id="seniority" type="number" min="0" max="60" step="1"></label>
+<label>연가보상일수<input id="leaveDays" type="number" min="0" max="20" step="0.01" value="0"></label>
+<label>정근수당 지급률<select id="seniorityRate"><option value="auto">자동</option><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option></select></label></div>
+<p id="salary" class="salary" aria-live="polite"></p>
+<p class="muted">지급기준일을 선택하면 저장한 이력을 바탕으로 계급·호봉·근무연수를 불러옵니다. 연가보상일수는 지급 대상으로 확정된 일수를 입력합니다. 정근수당은 지급 자격과 근무기간에 따른 감액 전 예상액입니다.</p>
+<div id="extraResults" class="cards" aria-live="polite"></div><form method="dialog" class="actions"><button>닫기</button></form></dialog>
+<script src="./pay.js"></script>
+<script src="./holidays.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const rates={'소방사':[11175,3725,89830],'소방교':[12584,4195,101153],'소방장':[12934,4311,103969],'소방위':[13779,4593,110763],'소방경':[15082,5027,121237],'소방령':[16960,5653,136331]};
+const settings=['year','mode','team','rank'];
+const storageKey='gyeryong-allowance-v5';
+const emptyState=()=>({profiles:[],entries:[],view:{}});
+let records=new Map([['',emptyState()]]);
+let activeName='';
+try {
+ const saved=localStorage.getItem(storageKey);
+ if(saved){
+  const parsed=JSON.parse(saved);
+  records=new Map(parsed.records);
+  if(records.has(parsed.activeName))activeName=parsed.activeName;
+ } else {
+  const legacy=JSON.parse(localStorage.getItem('gyeryong-allowance-v4')||'null');
+  if(Array.isArray(legacy?.profiles)&&Array.isArray(legacy?.entries))records.set('',legacy);
+ }
+} catch { $('storageStatus').textContent='이 기기의 저장 기록을 읽을 수 없습니다.'; }
+let state=records.get(activeName)||emptyState();
+let selected='';
+const projectionKey='gyeryong-projection-2028';
+let projection={raises:{},holidays:[]};
+try {
+ const saved=JSON.parse(localStorage.getItem(projectionKey)||'null');
+ if(saved){
+  projection.raises=saved.raises??(Number.isFinite(saved.raise)?{'2028':saved.raise}:{});
+  projection.holidays=Array.isArray(saved.holidays)?saved.holidays:[];
+ }
+} catch { $('storageStatus').textContent='예상 수당·공휴일 설정을 읽을 수 없습니다.'; }
+function holidayName(date){
+ return publicHoliday(date)||(projection.holidays.includes(date)?'추가 임시공휴일':'');
+}
+function saveProjection(){
+ try {
+  localStorage.setItem(projectionKey,JSON.stringify(projection));
+  $('storageStatus').textContent='예상 수당·공휴일 설정을 이 기기에 저장했습니다.';
+ } catch { $('storageStatus').textContent='예상 수당·공휴일 설정을 기기에 저장할 수 없습니다.'; }
+ render();
+}
+function save(){
+ state.view=Object.fromEntries([...settings,'month'].map(id=>[id,$(id).value]));
+ records.set(activeName,state);
+ try {
+  localStorage.setItem(storageKey,JSON.stringify({activeName,records:[...records]}));
+  $('storageStatus').textContent='입력 내용을 이 기기에 저장했습니다.';
+ } catch { $('storageStatus').textContent='기기 저장 실패 · 페이지를 닫기 전에 클라우드에 저장하세요.'; }
+}
+let kstToday=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+function profileFor(date){
+ for(let index=state.profiles.length-1;index>=0;index--){
+  if(state.profiles[index].effective<=date)return state.profiles[index];
+ }
+}
+const baseline=()=>({mode:$('mode').value,team:read('team'),rank:$('rank').value});
+const assignment=date=>profileFor(date)||baseline();
+const factor=year=>year==='2027'?1.039:1;
+// 사용자 제공 2027년 참고 단가표. 순서: 시간외, 야간, 휴일.
+const referenceRates2027={
+ '소방사':[11611,3870,93334], '소방교':[13074,4358,105098], '소방장':[14660,4887,117844],
+ '소방위':[15618,5206,125544], '소방경':[17095,5698,137417], '소방령':[19223,6408,154525]
+};
+function projectionFactors(year){
+ return Object.entries(projection.raises).filter(([savedYear,rate])=>savedYear<=year&&Number.isFinite(rate)).sort();
+}
+function getRates(rank,year){
+ if(year<'2028')return (year==='2027'?referenceRates2027:rates)[rank];
+ if(!Number.isFinite(projection.raises[year]))return null;
+ return projectionFactors(year).reduce((values,[,rate])=>values.map(value=>Math.round(value*(1+rate/100))),referenceRates2027[rank]);
+}
+function rateCaption(year){
+ if(year<'2028')return year+'년 참고 단가';
+ const rate=projection.raises[year];
+ return Number.isFinite(rate)?year+'년 예상 단가 · 인상률 '+rate+'%':'봉급 인상률을 입력하세요.';
+}
+const read=id=>Number($(id).value);
+const format=n=>n.toLocaleString('ko-KR');
+const sign=n=>(n>0?'+':'')+n;
+const cycleAnchor=Date.parse('2026-12-02');
+const cycles={ddb:['당번','비번','비번'],jyn:['주간','야간','비번','비번']};
+const offsets={ddb:[1,0,2],jyn:[0,3,2,1]};
+function shiftFor(date,mode,team){
+ const cycle=cycles[mode];
+ const days=(Date.parse(date)-cycleAnchor)/86400000;
+ return cycle[((days+offsets[mode][team-1])%cycle.length+cycle.length)%cycle.length];
+}
+const money=amount=>Math.floor(amount/10)*10;
+function calculate({duty,regular,holiday,shift,nightShift,joint,changes,rates}){
+ const work=Math.round(duty*shift*60)+changes.reduce((sum,e)=>sum+e.work,0);
+ const night=Math.max(0,Math.round(duty*nightShift*60)+changes.reduce((sum,e)=>sum+e.night,0));
+ const holidays=Math.max(0,holiday+changes.reduce((sum,e)=>sum+e.holiday,0));
+ const minutes=Math.max(0,work-regular*480-holidays*480+duty*joint);
+ const hours=Math.floor(minutes/60);
+ const amounts=rates?[money(hours*rates[0]),money(night*rates[1]/60),money(holidays*rates[2])]:null;
+ return {work,night,holidays,minutes,hours,amounts,total:amounts?amounts.reduce((a,b)=>a+b,0):null};
+}
+function timeMinutes(time){
+ const [hours,minutes]=time.split(':').map(Number);
+ return hours*60+minutes;
+}
+function splitTimedEntry(date,kind,start,end){
+ const from=timeMinutes(start),to=timeMinutes(end);
+ const direction=kind==='연가'?-1:1;
+ const segment=(day,first,last)=>{
+  const duration=last-first;
+  const night=Math.max(0,Math.min(last,360)-first)+Math.max(0,last-Math.max(first,1320));
+  return {date:day,kind,work:direction*duration,night:direction*night,holiday:0,leave:kind==='연가'?duration/480:0};
+ };
+ if(to>from)return [segment(date,from,to)];
+ if(to===from)return [];
+ const next=isoDay(Date.parse(date)+86400000);
+ const parts=[segment(date,from,1440)];
+ if(to>0)parts.push(segment(next,0,to));
+ return parts;
+}
+function entryParts(entry){
+ if(!entry.start||!entry.end)return [entry];
+ const parts=splitTimedEntry(entry.date,entry.kind,entry.start,entry.end);
+ if(parts.length)parts[0].holiday=entry.holiday;
+ return parts;
+}
+function monthlyEstimate(month){
+ const [year,number]=month.split('-').map(Number);
+ const days=new Date(Date.UTC(year,number,0)).getUTCDate();
+ let duty=0,regularDays=0,holidayDuties=0,excludedHolidays=[],unsupported=false;
+ const ranks=new Set();
+ for(let day=1;day<=days;day++){
+  const date=month+'-'+String(day).padStart(2,'0');
+  const {mode,team,rank}=assignment(date);
+  ranks.add(rank);
+  if(mode==='jyn')unsupported=true;
+  const weekday=new Date(Date.UTC(year,number-1,day)).getUTCDay();
+  const weekend=weekday===0||weekday===6;
+  const holiday=holidayName(date);
+  if(!weekend&&holiday)excludedHolidays.push(date.slice(5).replace('-','.')+' '+holiday);
+  if(!weekend&&!holiday)regularDays++;
+  if(shiftFor(date,mode,team)==='당번'){
+   duty++;
+   if(weekend||holiday)holidayDuties++;
+  }
+ }
+ const changes=state.entries.flatMap(entryParts).filter(e=>e.date.startsWith(month+'-'));
+ const leave=Math.round(changes.reduce((sum,e)=>sum+(e.leave||0),0)*100);
+ const enteredOvertime=changes.filter(e=>e.kind==='초과근무').reduce((sum,e)=>sum+e.work,0);
+ const estimate=unsupported?null:calculate({duty,regular:regularDays,holiday:holidayDuties,shift:24,nightShift:8,joint:20,changes,rates:getRates([...ranks][0],String(year))});
+ return {estimate,leave,enteredOvertime,duty,regular:regularDays,excludedHolidays,rank:[...ranks][0],mixed:ranks.size>1,unsupported};
+}
+function selectMonth(month){
+ $('month').value=month;
+ selected='';
+ save();
+ render();
+}
+function card(root,label,value,description){
+ const item=document.createElement('article'),amount=document.createElement('strong');
+ amount.textContent=value;
+ item.append(label,amount);
+ if(description){ const note=document.createElement('small');note.textContent=description;item.append(note); }
+ root.append(item);
+}
+function renderAnnual(month){
+ const year=month.slice(0,4),chart=$('chart');
+ chart.replaceChildren();
+ $('annualTitle').textContent=year+'년 연간 수당 리포트'+(activeName?' · '+activeName:'');
+ const months=Array.from({length:12},(_,i)=>year+'-'+String(i+1).padStart(2,'0'));
+ const results=months.map(monthlyEstimate);
+ const payable=r=>r.estimate?.total!=null&&!r.mixed;
+ const estimated=results.filter(payable);
+ const max=Math.max(1,...estimated.map(r=>r.estimate.total));
+ $('annualNote').textContent=rateCaption(year)+' · 막대를 누르면 해당 월로 이동합니다. 주야비비 또는 계급 변경이 있는 달은 금액을 산정하지 않습니다.';
+ results.forEach((r,i)=>{
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(months[i]===month));
+  const amount=document.createElement('strong');amount.textContent=payable(r)?format(r.estimate.total)+'원':'미산정';
+  const bar=document.createElement('span');bar.className='bar';bar.style.height=(payable(r)?r.estimate.total/max*100:0)+'%';bar.setAttribute('aria-hidden','true');
+  const label=document.createElement('span');label.textContent=(i+1)+'월';
+  b.append(amount,bar,label);b.onclick=()=>{selectMonth(months[i]);$('resultTitle').scrollIntoView();$('months').children[i].focus({preventScroll:true});};chart.append(b);
+ });
+
+}
+function renderDateEntries(){
+ const date=$('date').value,list=$('entries');
+ const matches=state.entries.flatMap(entry=>entryParts(entry).filter(part=>part.date===date).map(part=>({entry,part})));
+ list.replaceChildren();$('entriesEmpty').hidden=matches.length>0;
+ for(const {entry,part:e} of matches){
+  const li=document.createElement('li');
+  li.textContent=e.kind+(entry.start?' '+entry.start+'~'+entry.end+(entry.date!==date?' (전날 시작)':''):'')+(e.leave?' · 연가 '+format(Math.round(e.leave*100)/100)+'일':'')+' · 근무 '+sign(e.work)+'분 / 야간 '+sign(e.night)+'분 / 휴일 '+sign(e.holiday)+'일';
+  const b=document.createElement('button');b.type='button';b.textContent='삭제';
+  b.onclick=()=>{state.entries=state.entries.filter(item=>item!==entry);save();render();renderDateEntries();$('kind').focus();};
+  li.append(b);list.append(li);
+ }
+}
+function updateSteps(rankId,stepId,preferred=1){
+ const index=Object.keys(rates).indexOf($(rankId).value);
+ const steps=salaryTable.filter(row=>row[index]>0);
+ $(stepId).replaceChildren(...steps.map((_,i)=>new Option((i+1)+'호봉',i+1)));
+ $(stepId).value=Math.min(Number(preferred)||1,steps.length);
+}
+function renderExtra(){
+ const year=$('extraDate').value.slice(0,4),rank=Object.keys(rates).indexOf($('extraRank').value);
+ const base=salaryTable[read('extraStep')-1]?.[rank];
+ const salary2027=Math.round(base*factor('2027')/100)*100;
+ const root=$('extraResults');root.replaceChildren();
+ if(year>='2028'&&!Number.isFinite(projection.raises[year])){
+  $('salary').textContent=year+'년 봉급 인상률을 먼저 입력하세요.';
+  return;
+ }
+ const salary=year>='2028'?projectionFactors(year).reduce((value,[,rate])=>Math.round(value*(1+rate/100)/100)*100,salary2027):year==='2027'?salary2027:base;
+ const years=read('seniority');
+ const autoRate=years<2?10:years<5?20:Math.min(50,years*5);
+ $('seniorityRate').options[0].textContent=$('seniority').value?'자동 ('+autoRate+'%)':'자동 (근무연수 입력)';
+ const useAuto=$('seniorityRate').value==='auto';
+ const rate=useAuto?autoRate:read('seniorityRate');
+ const eligible=!useAuto||($('seniority').value!==''&&$('seniority').validity.valid);
+ $('salary').textContent=year+'년 월봉급액 '+format(salary)+'원'+(year>='2028'?' (예상액)':year==='2027'?' (3.9% 적용 예상액)':'');
+ const valid=id=>$(id).value!==''&&$(id).validity.valid;
+ card(root,'연가보상비',valid('leaveDays')?format(Math.round(salary*.86/30*read('leaveDays')))+'원':'—','월봉급액 × 86% ÷ 30 × 보상일수');
+ card(root,'명절휴가비',format(Math.round(salary*.6))+'원','월봉급액 × 60%');
+ card(root,'정근수당',eligible?format(Math.round(salary*rate/100))+'원':'—',eligible?'지급률 '+rate+'%':'근무연수를 입력하세요.');
+}
+function render(){
+ const month=$('month').value;
+ const year=month.slice(0,4);
+ $('projectionPanel').hidden=year<'2028';
+ if(year>='2028'){
+  const baseYear=projectionFactors(year).filter(([savedYear])=>savedYear<year).at(-1)?.[0]??'2027';
+  $('projectionTitle').textContent=year+'년 예상 수당 설정';
+  $('projectionBasis').textContent=baseYear+'년 '+(baseYear==='2027'?'참고':'예상')+' 단가를 기준으로 계산합니다. '+year+'년 감액조정률은 별도 변경분을 적용하지 않습니다.';
+  $('projectionCalendar').textContent=(year==='2028'?'2028년 기본 공휴일은 한국천문연구원 사전 자료를 사용합니다.':'기본 공휴일은 현행 규정과 달력으로 추정합니다. 선거일 등 추가 휴일은 달력에 직접 등록하세요.')+' 인상률과 임시공휴일은 이 브라우저에 저장됩니다.';
+  $('raiseInput').value=projection.raises[year]??'';
+ }
+ const p=profileFor(month===kstToday.slice(0,7)?kstToday:month+'-01');
+ $('currentProfile').textContent=p?p.rank+' '+p.step+'호봉 · '+(p.mode==='ddb'?'당비비':'주야비비')+' '+p.team+'팀 · '+p.effective+' 적용':'내 근무정보를 등록하면 적용일에 맞춰 근무표를 계산합니다.';
+ if(activeName)$('currentProfile').textContent=activeName+' · '+$('currentProfile').textContent;
+ const nav=$('months');nav.replaceChildren();
+ for(let i=1;i<=12;i++){const key=month.slice(0,4)+'-'+String(i).padStart(2,'0');const b=document.createElement('button');b.type='button';b.textContent=i+'월';b.setAttribute('aria-pressed',String(key===month));b.onclick=()=>{selectMonth(key);nav.children[i-1].focus();};nav.append(b);}
+ renderAnnual(month);
+ const cal=$('calendar');cal.replaceChildren();$('results').replaceChildren();$('formula').textContent='';
+ if(!month)return;
+ const [y,m]=month.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),length=new Date(Date.UTC(y,m,0)).getUTCDate();
+ for(const day of '일월화수목금토'){const el=document.createElement('strong');el.textContent=day;cal.append(el);}
+ for(let i=0;i<first;i++)cal.append(document.createElement('span'));
+ for(let i=1;i<=length;i++){
+  const date=month+'-'+String(i).padStart(2,'0');
+  const {mode,team}=assignment(date),shift=shiftFor(date,mode,team),on=shift!=='비번';
+  const btn=document.createElement('button');btn.type='button';btn.textContent=i;btn.classList.toggle('duty',on);btn.classList.toggle('picked',date===selected);
+  btn.setAttribute('aria-pressed',String(date===selected));
+  const badge=document.createElement('small');badge.textContent=shift+(state.entries.some(e=>entryParts(e).some(part=>part.date===date))?' *':'');btn.append(badge);
+  const holiday=holidayName(date);
+  if(holiday){
+   const mark=document.createElement('small');mark.className='holiday-mark';mark.textContent='공휴일';btn.append(mark);
+   btn.title=holiday;
+   btn.setAttribute('aria-label',date+' · '+holiday+' · '+badge.textContent);
+  }
+  btn.dataset.date=date;
+  btn.setAttribute('aria-haspopup','dialog');
+  btn.onclick=()=>{
+   $('date').value=date;
+   $('adjustTitle').textContent=date+(holiday?' · '+holiday:'')+' · '+team+'팀 변동사항 입력';
+   $('adjustStatus').textContent='';
+   $('adjust').reset();
+   $('date').value=date;
+   $('temporaryHoliday').checked=projection.holidays.includes(date);
+   $('temporaryHoliday').disabled=Boolean(publicHoliday(date));
+   $('saveHoliday').disabled=$('temporaryHoliday').disabled;
+   updateTimePreview();
+   renderDateEntries();
+   $('adjustDialog').showModal();
+  };
+  cal.append(btn);
+ }
+ const r=monthlyEstimate(month);
+ const root=$('results');
+ const displayedMonth=y+'년 '+m+'월';
+ $('resultTitle').textContent=displayedMonth+' 예상 수당';
+ cal.setAttribute('aria-label',displayedMonth+' 근무 달력');
+ if(r.estimate){
+  const e=r.estimate;
+  const amount=i=>r.mixed||!e.amounts?'미산정':format(i<0?e.total:e.amounts[i])+'원';
+  card(root,'예상 수당 합계',amount(-1),rateCaption(year));
+  card(root,'시간외근무',amount(0),e.hours+'시간');
+  card(root,'야간근무',amount(1),format(Math.floor(e.night/60))+'시간 '+e.night%60+'분');
+  card(root,'휴일근무',amount(2),e.holidays+'일');
+ }
+ card(root,'사용 연가',format(r.leave/100)+'일');
+ card(root,'입력 초과근무',format(r.enteredOvertime)+'분','증감 기록 합계');
+ $('formula').textContent=r.unsupported?'이 달에는 주야비비 근무가 포함됩니다. 해당 근무 형태의 수당 산식은 적용되지 않았습니다.':(r.mixed?'월중 계급 변경이 있어 시간과 일수만 집계합니다.\n':'')+
+ '당번 '+r.duty+'회 · 정규근무 '+r.regular+'일 × 8시간'+(r.excludedHolidays.length?' (제외한 평일 공휴일 '+r.excludedHolidays.join(', ')+')':'')+'. 당번당 근무 24시간, 야간 8시간, 공동근무 20분을 적용합니다. 주말 또는 공휴일 당번은 날짜당 한 번만 휴일근무로 계산합니다. 시간외는 시간 단위, 금액은 10원 단위로 절사합니다.';
+}
+function populateTeams(modeId,teamId,selectedTeam){
+ $(teamId).replaceChildren(...offsets[$(modeId).value].map((_,i)=>new Option((i+1)+'팀',i+1)));
+ $(teamId).value=Math.min(Number(selectedTeam)||1,$(teamId).length);
+}
+function restoreView(openCurrentMonth=false){
+ const view=state.view||{};
+ const currentMonth=kstToday.slice(0,7);
+ const supportedMonth=currentMonth<'2026-01'?'2026-01':currentMonth;
+ const savedMonth=/^\d{4}-(0[1-9]|1[0-2])$/.test(view.month)&&view.month>='2026-01'?view.month:supportedMonth;
+ const month=openCurrentMonth?supportedMonth:savedMonth;
+ $('year').value=month.slice(0,4);
+ $('month').value=month;
+ $('mode').value=offsets[view.mode]?view.mode:'ddb';
+ $('rank').value=rates[view.rank]?view.rank:'소방사';
+ populateTeams('mode','team',view.team);
+ render();
+}
+settings.forEach(id=>$(id).addEventListener('change',()=>{
+ if(id==='mode')populateTeams('mode','team',$('team').value);
+ if(id==='year'&&!$('year').validity.valid){$('year').reportValidity();$('year').value=$('month').value.slice(0,4);return;}
+ if(id==='year'){$('year').value=Number($('year').value);$('month').value=$('year').value+$('month').value.slice(4);selected='';}
+ save();render();
+}));
+for(const id of ['profileRank','extraRank'])$(id).replaceChildren(...Object.keys(rates).map(rank=>new Option(rank)));
+function serviceRecord(profile){
+ return profile.service??(Number.isInteger(profile.years)&&profile.effective
+  ? {date:profile.effective,years:profile.years,months:0,days:0} : null);
+}
+function shiftMonths(date,months){
+ const [year,month,day]=date.split('-').map(Number);
+ const maxDay=new Date(Date.UTC(year,month+months,0)).getUTCDate();
+ return Date.UTC(year,month-1+months,Math.min(day,maxDay));
+}
+function serviceYearsAt(date,service){
+ if(!service||date<service.date)return '';
+ const [year,month]=service.date.split('-').map(Number);
+ const [targetYear,targetMonth]=date.split('-').map(Number);
+ const elapsedMonths=(targetYear-year)*12+targetMonth-month;
+ const extraYears=Math.floor((service.months+elapsedMonths)/12);
+ const anniversary=shiftMonths(service.date,extraYears*12-service.months)-service.days*86400000;
+ return service.years+extraYears-(Date.parse(date)<anniversary?1:0);
+}
+function fillProfile(date){
+ const p=profileFor(date)||baseline();
+ $('effective').value=date;
+ $('profileMode').value=p.mode;
+ populateTeams('profileMode','profileTeam',p.team);
+ $('profileRank').value=p.rank;
+ updateSteps('profileRank','profileStep',p.step);
+ const service=serviceRecord(p);
+ $('serviceDate').value=service?.date??kstToday;
+ $('serviceDate').max=kstToday;
+ $('profileYears').value=service?.years??'';
+ $('profileMonths').value=service?.months??0;
+ $('profileDays').value=service?.days??0;
+}
+function renderHistory(){
+ const root=$('profileHistory');
+ root.replaceChildren();
+ for(const p of [...state.profiles].reverse()){
+  const item=document.createElement('li'),edit=document.createElement('button'),remove=document.createElement('button');
+  const service=serviceRecord(p);
+  item.textContent=p.effective+' · '+p.rank+' '+p.step+'호봉 · '+(p.mode==='ddb'?'당비비':'주야비비')+' '+p.team+'팀'+(service?' · '+service.date+' 기준 '+service.years+'년 '+service.months+'개월 '+service.days+'일':'');
+  edit.type=remove.type='button';
+  edit.textContent='수정';edit.onclick=()=>fillProfile(p.effective);
+  remove.textContent='삭제';remove.onclick=()=>{
+   if(!confirm(p.effective+' 적용 이력을 삭제할까요?'))return;
+   state.profiles=state.profiles.filter(row=>row!==p);
+   save();render();renderHistory();fillProfile($('effective').value);
+  };
+  item.append(edit,remove);root.append(item);
+ }
+}
+function refreshProfileDialog(){
+ $('recordName').replaceChildren(...[...records.keys()].map(name=>new Option(name||'기본 기록',name)));
+ $('recordName').value=activeName;
+ $('newName').value='';
+ fillProfile(kstToday.startsWith($('year').value)?kstToday:$('month').value+'-01');
+ renderHistory();
+}
+function switchRecord(name){
+ if(!records.has(name)){
+  const legacy=records.get('');
+  const firstNamedRecord=records.size===1;
+  records.set(name,firstNamedRecord&&legacy?JSON.parse(JSON.stringify(legacy)):emptyState());
+ }
+ activeName=name;
+ state=records.get(name);
+ selected='';
+ restoreView();save();refreshProfileDialog();
+}
+$('openProfile').onclick=()=>{refreshProfileDialog();$('profileDialog').showModal();};
+$('recordName').onchange=()=>switchRecord($('recordName').value);
+$('newName').oninput=()=>$('newName').setCustomValidity('');
+$('recordForm').onsubmit=event=>{
+ event.preventDefault();
+ const name=$('newName').value.normalize('NFC').trim();
+ if(!name){
+  $('newName').setCustomValidity('이름이나 별명을 입력하세요.');
+  $('newName').reportValidity();
+  return;
+ }
+ switchRecord(name);
+};
+$('profileMode').onchange=()=>populateTeams('profileMode','profileTeam',$('profileTeam').value);
+$('profileRank').onchange=()=>updateSteps('profileRank','profileStep',$('profileStep').value);
+$('profileForm').onsubmit=e=>{
+ e.preventDefault();
+ const effective=$('effective').value;
+ const service={date:$('serviceDate').value,years:read('profileYears'),months:read('profileMonths'),days:read('profileDays')};
+ const profile={effective,mode:$('profileMode').value,team:read('profileTeam'),rank:$('profileRank').value,step:read('profileStep'),years:service.years,service};
+ state.profiles=[...state.profiles.filter(p=>p.effective!==effective),profile].sort((a,b)=>a.effective.localeCompare(b.effective));
+ save();render();$('profileDialog').close();
+};
+$('openExtra').onclick=()=>{
+ const date=$('month').value===kstToday.slice(0,7)?kstToday:$('month').value+'-01';
+ $('extraDate').min=$('year').value+'-01-01';
+ $('extraDate').max=$('year').value+'-12-31';
+ $('extraDate').value=date;
+ $('seniorityRate').value='auto';
+ fillExtra();
+ $('extraDialog').showModal();
+};
+function fillExtra(){
+ const date=$('extraDate').value;
+ if(!date||!$('extraDate').validity.valid)return;
+ const p=assignment(date);
+ $('extraRank').value=p.rank;
+ updateSteps('extraRank','extraStep',p.step);
+ $('seniority').value=serviceYearsAt(date,serviceRecord(p));
+ renderExtra();
+}
+$('extraDate').onchange=fillExtra;
+$('extraRank').onchange=()=>{updateSteps('extraRank','extraStep',$('extraStep').value);renderExtra();};
+for(const id of ['extraStep','leaveDays','seniority','seniorityRate'])$(id).addEventListener('input',renderExtra);
+$('openSync').onclick=()=>{ $('syncRecord').textContent='연동할 기록 · '+(activeName||'기본 기록'); $('syncDialog').showModal(); };
+document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>$(button.dataset.close).close());
+$('cancelAdjust').onclick=()=>$('adjustDialog').close();
+function updateTimePreview(){
+ const start=$('startTime').value,end=$('endTime').value,kind=$('kind').value;
+ const timed=Boolean(start||end);
+ for(const id of ['workDelta','nightDelta','usedLeave'])$(id).disabled=timed;
+ $('timePreview').textContent='';
+ if(!start||!end)return;
+ const parts=splitTimedEntry($('date').value,kind,start,end);
+ $('timePreview').textContent=parts.length?parts.map(part=>part.date+' · 근무 '+sign(part.work)+'분 / 야간 '+sign(part.night)+'분').join(' · '):'시작과 종료 시간을 다르게 입력하세요.';
+}
+for(const id of ['startTime','endTime','kind'])$(id).addEventListener('input',updateTimePreview);
+$('adjust').onsubmit=e=>{
+ e.preventDefault();
+ const date=$('date').value,kind=$('kind').value,start=$('startTime').value,end=$('endTime').value;
+ const timed=Boolean(start||end);
+ if(timed&&(!start||!end||start===end||end<start&&date==='9999-12-31')){
+  $('adjustStatus').textContent='지원 범위에서 서로 다른 시작·종료 시간을 입력하세요.';return;
+ }
+ const entry={date,kind,work:timed?0:read('workDelta'),night:timed?0:read('nightDelta'),holiday:read('holidayDelta'),leave:timed?0:read('usedLeave')};
+ if(timed)Object.assign(entry,{start,end});
+ if(!timed&&!entry.work&&!entry.night&&!entry.holiday&&!entry.leave){
+  $('adjustStatus').textContent='시간 또는 수동 증감값을 입력하세요.';return;
+ }
+ const existing=state.entries.flatMap(entryParts);
+ if(entryParts(entry).some(part=>existing.filter(e=>e.date===part.date).reduce((sum,e)=>sum+(e.leave||0),part.leave)>1.000000001)){
+  $('adjustStatus').textContent='하루 연가 사용시간을 8시간 이내로 입력하세요.';return;
+ }
+ state.entries.push(entry);
+ selected=date;save();$('adjustDialog').close();render();
+ $('calendar').querySelector('[data-date="'+date+'"]')?.focus();
+};
+$('saveHoliday').onclick=()=>{
+ const date=$('date').value;
+ if(publicHoliday(date))return;
+ projection.holidays=projection.holidays.filter(day=>day!==date);
+ if($('temporaryHoliday').checked)projection.holidays.push(date);
+ saveProjection();
+ $('adjustTitle').textContent=date+(holidayName(date)?' · '+holidayName(date):'')+' · '+assignment(date).team+'팀 변동사항 입력';
+ $('adjustStatus').textContent=$('temporaryHoliday').checked?'임시공휴일을 등록했습니다.':'임시공휴일을 해제했습니다.';
+};
+$('raiseForm').onsubmit=e=>{
+ e.preventDefault();
+ const input=$('raiseInput'),year=$('month').value.slice(0,4);
+ if(input.value==='')delete projection.raises[year];
+ else if(input.validity.valid&&Number.isFinite(input.valueAsNumber))projection.raises[year]=input.valueAsNumber;
+ saveProjection();
+};
+$('clearRaise').onclick=()=>{
+ delete projection.raises[$('month').value.slice(0,4)];
+ saveProjection();
+};
+restoreView(true);
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted)return;
+ kstToday=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ selected='';
+ restoreView(true);
+});
+window.allowanceStore={
+ get:()=>state,
+ name:()=>activeName,
+ replace: (name,next)=>{
+  if(name!==activeName)return false;
+  state={...next,view:state.view};save();render();
+  return true;
+ }
+};
+</script>
+<script type="module" src="./sync.js"></script></html>

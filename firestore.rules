@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/allowance/{recordId} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && uid == 'REPLACE_WITH_OWNER_UID'
+          && (recordId == 'records' || recordId.matches('name-.+'));
+      }
+      function valid() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['schema', 'profiles', 'entries', 'revision', 'updatedAt'])
+          && data.schema == 1 && data.profiles is list && data.entries is list
+          && data.revision is int && data.updatedAt == request.time;
+      }
+      allow get: if owner();
+      allow create: if owner() && valid() && request.resource.data.revision == 1;
+      allow update: if owner() && valid() && request.resource.data.revision == resource.data.revision + 1;
+    }
+  }
+}
