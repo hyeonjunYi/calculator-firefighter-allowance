@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>소방공무원 교대근무 수당 계산기</title>
 <link rel="icon" type="image/svg+xml" href="./calculator.svg">
-<link rel="stylesheet" href="./style.css?v=2">
+<link rel="stylesheet" href="./style.css?v=3">
 <header><div class="header-inner"><h1 class="app-title"><img src="./calculator.svg" width="32" height="32" alt="">소방공무원 교대근무 수당 계산기</h1><div class="header-actions"><button type="button" id="openProfile">내 근무정보</button><button type="button" id="openSync">기기 연동</button><button type="button" id="openExtra" aria-haspopup="dialog">기타 수당 계산기</button></div></div></header>
 <main><section><h2>근무기준</h2><p id="currentProfile" class="muted"></p><div class="grid">
 <label>조회 연도<input id="year" type="number" min="2026" max="9999" step="1" inputmode="numeric" required></label><input id="month" type="hidden" value="2026-12">
@@ -38,7 +38,7 @@
 <p class="muted">같은 이름으로 저장한 기록이 있으면 해당 기록을 엽니다. 동명이인은 별명으로 구분하세요.</p>
 <p class="muted">호봉이 바뀌는 날을 적용일로 지정해 새 이력을 저장하세요. 예를 들어 10월 1일로 저장하면 그날부터 새 호봉을 적용합니다.</p>
 <form id="profileForm"><div class="grid">
-<label>계급·호봉·근무 적용일<input id="effective" type="date" min="2026-01-01" max="9999-12-31" required></label>
+<label class="date-field">계급·호봉·근무 적용일<input id="effective" type="date" min="2026-01-01" max="9999-12-31" required></label>
 <label>근무 형태<select id="profileMode"><option value="ddb">당비비</option><option value="jyn">주야비비</option></select></label>
 <label>팀<select id="profileTeam"></select></label><label>계급<select id="profileRank"></select></label>
 <label>호봉<select id="profileStep"></select></label>
@@ -46,7 +46,7 @@
 <fieldset><legend>근속기간</legend>
 <p class="muted">인사시스템에서 확인한 날짜와 근속기간을 입력하세요. 기준일은 오늘이 기본값입니다.</p>
 <div class="grid">
-<label>근속기간 기준일<input id="serviceDate" type="date" required></label>
+<label class="date-field">근속기간 기준일<input id="serviceDate" type="date" required></label>
 <label>년<input id="profileYears" type="number" min="0" max="60" step="1" required></label>
 <label>개월<input id="profileMonths" type="number" min="0" max="11" step="1" value="0" required></label>
 <label>일<input id="profileDays" type="number" min="0" max="30" step="1" value="0" required></label>
@@ -70,12 +70,12 @@
 <p class="muted">시간 입력 시 근무·야간·연가 값은 자동 계산됩니다. 휴일 증감은 별도로 입력할 수 있습니다.</p></details>
 <label><input type="checkbox" id="temporaryHoliday"> 임시공휴일로 지정</label><button type="button" id="saveHoliday">공휴일 설정 저장</button>
 <div class="actions"><button type="button" id="cancelAdjust">취소</button><button class="primary">변동사항 추가</button></div><p id="adjustStatus" role="status"></p></form></dialog>
-<dialog id="extraDialog" aria-labelledby="extraTitle"><h2 id="extraTitle">기타 수당 계산기</h2><div class="grid"><label>지급기준일<input id="extraDate" type="date" required></label><label>계급<select id="extraRank"></select></label><label>호봉<select id="extraStep"></select></label>
+<dialog id="extraDialog" aria-labelledby="extraTitle"><h2 id="extraTitle">기타 수당 계산기</h2><div class="grid"><label class="date-field">지급기준일<input id="extraDate" type="date" required></label><label>계급<select id="extraRank"></select></label><label>호봉<select id="extraStep"></select></label>
 <label>근무연수<input id="seniority" type="number" min="0" max="60" step="1"></label>
 <label>연가보상일수<input id="leaveDays" type="number" min="0" max="20" step="0.01" value="0"></label>
 <label>정근수당 지급률<select id="seniorityRate"><option value="auto">자동</option><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option></select></label></div>
 <p id="salary" class="salary" aria-live="polite"></p>
-<p class="muted">지급기준일을 선택하면 저장한 이력을 바탕으로 계급·호봉·근무연수를 불러옵니다. 연가보상일수는 지급 대상으로 확정된 일수를 입력합니다. 정근수당은 지급 자격과 근무기간에 따른 감액 전 예상액입니다.</p>
+<p class="muted">지급기준일을 선택하면 저장한 이력을 바탕으로 계급·호봉·근무연수를 불러옵니다. 연가보상비는 지급기준일이 속한 해의 12월 31일 기준으로 계산합니다. 연말에 적용할 근무 이력이 없으면 선택한 계급·호봉을 사용합니다. 연가보상일수는 지급 대상으로 확정된 일수를 입력합니다. 정근수당은 지급 자격과 근무기간에 따른 감액 전 예상액입니다.</p>
 <div id="extraResults" class="cards" aria-live="polite"></div><form method="dialog" class="actions"><button>닫기</button></form></dialog>
 <script src="./pay.js"></script>
 <script src="./holidays.js"></script>
@@ -128,7 +128,8 @@ function save(){
   $('storageStatus').textContent='입력 내용을 이 기기에 저장했습니다.';
  } catch { $('storageStatus').textContent='기기 저장 실패 · 페이지를 닫기 전에 클라우드에 저장하세요.'; }
 }
-let kstToday=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+const todayInKorea=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+let kstToday=todayInKorea();
 function profileFor(date){
  for(let index=state.profiles.length-1;index>=0;index--){
   if(state.profiles[index].effective<=date)return state.profiles[index];
@@ -286,16 +287,34 @@ function updateSteps(rankId,stepId,preferred=1){
  $(stepId).replaceChildren(...steps.map((_,i)=>new Option((i+1)+'호봉',i+1)));
  $(stepId).value=Math.min(Number(preferred)||1,steps.length);
 }
-function renderExtra(){
- const year=$('extraDate').value.slice(0,4),rank=Object.keys(rates).indexOf($('extraRank').value);
- const base=salaryTable[read('extraStep')-1]?.[rank];
+function monthlySalary(year,rank,step){
+ const base=salaryTable[step-1]?.[Object.keys(rates).indexOf(rank)];
+ if(!Number.isFinite(base)||base<=0)return null;
+ if(year<'2027')return base;
  const salary2027=Math.round(base*factor('2027')/100)*100;
+ if(year==='2027')return salary2027;
+ if(!Number.isFinite(projection.raises[year]))return null;
+ return projectionFactors(year).reduce((value,[,rate])=>Math.round(value*(1+rate/100)/100)*100,salary2027);
+}
+function renderExtra(){
  const root=$('extraResults');root.replaceChildren();
- if(year>='2028'&&!Number.isFinite(projection.raises[year])){
-  $('salary').textContent=year+'년 봉급 인상률을 먼저 입력하세요.';
+ const date=$('extraDate').value;
+ if(!date||!$('extraDate').validity.valid){
+  $('salary').textContent='지급기준일을 입력하세요.';
   return;
  }
- const salary=year>='2028'?projectionFactors(year).reduce((value,[,rate])=>Math.round(value*(1+rate/100)/100)*100,salary2027):year==='2027'?salary2027:base;
+ const year=date.slice(0,4);
+ const selectedRank=$('extraRank').value,selectedStep=read('extraStep');
+ const salary=monthlySalary(year,selectedRank,selectedStep);
+ if(salary===null){
+  $('salary').textContent=year>='2028'&&!Number.isFinite(projection.raises[year])
+   ?year+'년 봉급 인상률을 먼저 입력하세요.':'계급과 호봉을 확인하세요.';
+  return;
+ }
+ const leaveDate=year+'-12-31';
+ const leaveProfile=profileFor(leaveDate);
+ const leaveRank=leaveProfile?.rank??selectedRank,leaveStep=leaveProfile?.step??selectedStep;
+ const leaveSalary=monthlySalary(year,leaveRank,leaveStep);
  const years=read('seniority');
  const autoRate=years<2?10:years<5?20:Math.min(50,years*5);
  $('seniorityRate').options[0].textContent=$('seniority').value?'자동 ('+autoRate+'%)':'자동 (근무연수 입력)';
@@ -304,7 +323,7 @@ function renderExtra(){
  const eligible=!useAuto||($('seniority').value!==''&&$('seniority').validity.valid);
  $('salary').textContent=year+'년 월봉급액 '+format(salary)+'원'+(year>='2028'?' (예상액)':year==='2027'?' (3.9% 적용 예상액)':'');
  const valid=id=>$(id).value!==''&&$(id).validity.valid;
- card(root,'연가보상비',valid('leaveDays')?format(Math.round(salary*.86/30*read('leaveDays')))+'원':'—','월봉급액 × 86% ÷ 30 × 보상일수');
+ card(root,'연가보상비',valid('leaveDays')&&leaveSalary!==null?format(Math.round(leaveSalary*.86/30*read('leaveDays')))+'원':'—',leaveDate+' 기준 · '+leaveRank+' '+leaveStep+'호봉 · 월봉급액 × 86% ÷ 30 × 보상일수');
  card(root,'명절휴가비',format(Math.round(salary*.6))+'원','월봉급액 × 60%');
  card(root,'정근수당',eligible?format(Math.round(salary*rate/100))+'원':'—',eligible?'지급률 '+rate+'%':'근무연수를 입력하세요.');
 }
@@ -496,17 +515,16 @@ $('profileForm').onsubmit=e=>{
  saveRecordEdit();render();$('profileDialog').close();
 };
 $('openExtra').onclick=()=>{
- const date=$('month').value===kstToday.slice(0,7)?kstToday:$('month').value+'-01';
- $('extraDate').min=$('year').value+'-01-01';
- $('extraDate').max=$('year').value+'-12-31';
- $('extraDate').value=date;
+ $('extraDate').min='2026-01-01';
+ $('extraDate').max='9999-12-31';
+ $('extraDate').value=todayInKorea();
  $('seniorityRate').value='auto';
  fillExtra();
  $('extraDialog').showModal();
 };
 function fillExtra(){
  const date=$('extraDate').value;
- if(!date||!$('extraDate').validity.valid)return;
+ if(!date||!$('extraDate').validity.valid){renderExtra();return;}
  const p=assignment(date);
  $('extraRank').value=p.rank;
  updateSteps('extraRank','extraStep',p.step);
@@ -621,7 +639,7 @@ $('clearRaise').onclick=()=>{
 restoreView(true);
 window.addEventListener('pageshow',event=>{
  if(!event.persisted)return;
- kstToday=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+ kstToday=todayInKorea();
  selected='';
  restoreView(true);
 });

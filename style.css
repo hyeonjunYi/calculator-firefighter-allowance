@@ -99,3 +99,12 @@ dialog::backdrop { background: #191f286b; }
 @media (min-width: 720px) {
   .calendar-panel .cal button { min-height: 79px; }
 }
+
+dialog input[type="date"] {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+@media (max-width: 540px) {
+  dialog .date-field { grid-column: 1 / -1; }
+}
