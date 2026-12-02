@@ -84,4 +84,18 @@ dialog::backdrop { background: #191f286b; }
 #adjust label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: .6rem; margin-block: .6rem; }
 #adjust input[type="checkbox"] { width: 1.2rem; min-height: 0; height: 1.2rem; }
 #timePreview:not(:empty) { display: block; margin-block: .5rem; }
-#calendar + #results { margin-top: 16px; }
+
+.calendar-panel .cal { gap: 1px; padding: 1px; background: var(--line); border-radius: 12px; overflow: hidden; }
+.calendar-panel .cal > * { background: white; }
+.calendar-panel .cal > strong { padding-block: 7px; font-size: 13px; }
+.calendar-panel .cal button { min-height: 66px; border-radius: 0; font-size: 16px; }
+.calendar-panel .cal button:focus-visible { outline-offset: -3px; }
+.calendar-panel .cal .duty { background: var(--blue-soft); }
+.summary-panel .cards { gap: 0 16px; }
+.summary-panel .cards article { background: none; border-radius: 0; border-bottom: 1px solid var(--line); padding: 10px 0; }
+.summary-panel .cards article:first-child { grid-column: 1 / -1; padding: 4px 0 12px; }
+.summary-panel .cards article:first-child strong { font-size: clamp(24px, 4vw, 34px); }
+#mode:disabled, #team:disabled, #rank:disabled { color: var(--ink); background: var(--page); opacity: 1; }
+@media (min-width: 720px) {
+  .calendar-panel .cal button { min-height: 79px; }
+}
