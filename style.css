@@ -108,3 +108,28 @@ dialog input[type="date"] {
 @media (max-width: 540px) {
   dialog .date-field { grid-column: 1 / -1; }
 }
+
+.dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  background: white;
+}
+.dialog-heading h2 { margin: 0; }
+.dialog-heading h2:focus { outline: none; }
+.dialog-close { flex: none; width: 44px; padding: 0; font-size: 23px; line-height: 1; }
+dialog .date-field { grid-template-columns: minmax(0, 1fr); }
+dialog input[type="date"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+dialog input[type="date"]::-webkit-date-and-time-value { min-width: 0; margin: 0; }

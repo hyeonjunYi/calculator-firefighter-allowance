@@ -1,13 +1,13 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>소방공무원 교대근무 수당 계산기</title>
 <link rel="icon" type="image/svg+xml" href="./calculator.svg">
-<link rel="stylesheet" href="./style.css?v=3">
+<link rel="stylesheet" href="./style.css?v=4">
 <header><div class="header-inner"><h1 class="app-title"><img src="./calculator.svg" width="32" height="32" alt="">소방공무원 교대근무 수당 계산기</h1><div class="header-actions"><button type="button" id="openProfile">내 근무정보</button><button type="button" id="openSync">기기 연동</button><button type="button" id="openExtra" aria-haspopup="dialog">기타 수당 계산기</button></div></div></header>
 <main><section><h2>근무기준</h2><p id="currentProfile" class="muted"></p><div class="grid">
 <label>조회 연도<input id="year" type="number" min="2026" max="9999" step="1" inputmode="numeric" required></label><input id="month" type="hidden" value="2026-12">
 <label>기본 근무 형태<select id="mode"><option value="ddb">당비비</option><option value="jyn">주야비비</option></select></label>
 <label>기본 팀<select id="team"><option value="1">1팀</option><option value="2">2팀</option><option value="3">3팀</option></select></label>
 <label>기본 계급<select id="rank"><option>소방사</option><option>소방교</option><option>소방장</option><option>소방위</option><option>소방경</option><option>소방령</option></select></label>
-</div><p class="muted">2026년 12월 2일 근무표에서 순환합니다. 적용일별 내 근무정보가 등록되어 있으면 달력과 집계에 우선 적용합니다.</p>
+</div>
 </section>
 <section id="projectionPanel" hidden>
 <h2 id="projectionTitle">예상 수당 설정</h2>
@@ -30,34 +30,35 @@
 <section><h2 id="annualTitle">연간 수당 리포트</h2><p class="muted" id="annualNote"></p><div class="chart-scroll" tabindex="0" role="region" aria-label="월별 수당 그래프"><div id="chart" class="chart"></div></div></section>
 <footer><p id="cloudStatus" role="status"></p><p id="storageStatus" role="status">입력 내용은 이 기기에 저장됩니다.</p><a href="https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/">인사혁신처 2026년 봉급표</a> · <a href="https://www.nabo.go.kr/board/file/down.do?fid=33319644#page=34">국회예산정책처 2027년 예산안 분석</a> · <a href="https://astro.kasi.re.kr/kor/life/post/almanac?search_year=2027">공휴일 기준</a></footer></main>
 <dialog id="profileDialog" aria-labelledby="profileTitle">
-<h2 id="profileTitle">내 근무정보</h2>
+<div class="dialog-heading"><h2 id="profileTitle" tabindex="-1" autofocus>내 근무정보</h2><button type="button" class="dialog-close" data-close="profileDialog" aria-label="창 닫기">×</button></div>
 <form id="recordForm"><div class="grid">
 <label>사용 중인 기록<select id="recordName"></select></label>
 <label>이름 또는 별명<input id="newName" maxlength="40" autocomplete="off" required></label>
 </div><div class="actions"><button type="submit">이름으로 기록 열기</button></div></form>
 <p class="muted">같은 이름으로 저장한 기록이 있으면 해당 기록을 엽니다. 동명이인은 별명으로 구분하세요.</p>
-<p class="muted">호봉이 바뀌는 날을 적용일로 지정해 새 이력을 저장하세요. 예를 들어 10월 1일로 저장하면 그날부터 새 호봉을 적용합니다.</p>
+<p class="muted">계급 기준일부터 계급·근무 형태·팀을 적용합니다. 호봉은 호봉 기준일에 입력한 값에서 매년 같은 날 1호봉씩 올라갑니다.</p>
 <form id="profileForm"><div class="grid">
-<label class="date-field">계급·호봉·근무 적용일<input id="effective" type="date" min="2026-01-01" max="9999-12-31" required></label>
+<label class="date-field">계급 기준일<input id="effective" type="date" min="2026-01-01" max="9999-12-31" required></label>
 <label>근무 형태<select id="profileMode"><option value="ddb">당비비</option><option value="jyn">주야비비</option></select></label>
 <label>팀<select id="profileTeam"></select></label><label>계급<select id="profileRank"></select></label>
-<label>호봉<select id="profileStep"></select></label>
+<label class="date-field">호봉 기준일<input id="stepDate" type="date" max="9999-12-31" required></label>
+<label>기준 호봉<select id="profileStep"></select></label>
 </div>
 <fieldset><legend>근속기간</legend>
-<p class="muted">인사시스템에서 확인한 날짜와 근속기간을 입력하세요. 기준일은 오늘이 기본값입니다.</p>
+<p class="muted">인사시스템에서 확인한 날짜와 근속기간을 입력하세요. 첫 입력에는 오늘이 기본값입니다. 저장한 값은 기준일과 함께 표시합니다.</p>
 <div class="grid">
 <label class="date-field">근속기간 기준일<input id="serviceDate" type="date" required></label>
 <label>년<input id="profileYears" type="number" min="0" max="60" step="1" required></label>
 <label>개월<input id="profileMonths" type="number" min="0" max="11" step="1" value="0" required></label>
 <label>일<input id="profileDays" type="number" min="0" max="30" step="1" value="0" required></label>
-</div></fieldset><div class="actions"><button type="button" data-close="profileDialog">닫기</button><button class="primary">근무정보 저장</button></div></form>
+</div><p id="serviceElapsed" class="muted" aria-live="polite" hidden></p></fieldset><div class="actions"><button type="button" data-close="profileDialog">닫기</button><button class="primary">근무정보 저장</button></div></form>
 <h3>적용 이력</h3><ul id="profileHistory"></ul></dialog>
-<dialog id="syncDialog" aria-labelledby="syncTitle"><h2 id="syncTitle">기기 연동</h2>
+<dialog id="syncDialog" aria-labelledby="syncTitle"><div class="dialog-heading"><h2 id="syncTitle" tabindex="-1" autofocus>기기 연동</h2><button type="button" class="dialog-close" data-close="syncDialog" aria-label="창 닫기">×</button></div>
 <p id="syncRecord" class="muted"></p><p id="syncStatus" role="status">Firebase 연결 설정을 확인하고 있습니다.</p>
 <form id="authForm" hidden><div class="grid"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="password" type="password" autocomplete="current-password" required></label></div><div class="actions"><button class="primary">로그인</button></div></form>
 <div id="syncActions" class="actions" hidden><button id="pullCloud">클라우드 기록 불러오기</button><button id="pushCloud" class="primary">클라우드에 저장</button><button id="logout">로그아웃</button></div>
 <div class="actions"><button data-close="syncDialog">닫기</button></div></dialog>
-<dialog id="adjustDialog" aria-labelledby="adjustTitle"><h2 id="adjustTitle" tabindex="-1" autofocus>변동사항 입력</h2><p id="entriesEmpty" class="muted">이 날짜에 입력한 내역이 없습니다.</p><ul id="entries"></ul><form id="adjust"><div class="grid"><input id="date" type="hidden">
+<dialog id="adjustDialog" aria-labelledby="adjustTitle"><div class="dialog-heading"><h2 id="adjustTitle" tabindex="-1" autofocus>변동사항 입력</h2><button type="button" class="dialog-close" data-close="adjustDialog" aria-label="창 닫기">×</button></div><p id="entriesEmpty" class="muted">이 날짜에 입력한 내역이 없습니다.</p><ul id="entries"></ul><form id="adjust"><div class="grid"><input id="date" type="hidden">
 <label>구분<select id="kind"><option>초과근무</option><option>보강근무</option><optgroup label="연가·복무"><option>종일연가</option><option>주간연가</option><option>야간연가</option><option>시간연가</option><option>조퇴</option><option>외출</option></optgroup><option>교육</option><option>출장</option><option>기타</option></select></label>
 <label>시작 시간<input id="startTime" type="text" inputmode="numeric" maxlength="5" placeholder="09:00" aria-describedby="timeHelp"></label><label>종료 시간<input id="endTime" type="text" inputmode="numeric" maxlength="5" placeholder="18:00" aria-describedby="timeHelp"></label>
 </div><p id="timeHelp" class="muted">24시간제로 입력하세요. 0900처럼 숫자만 입력해도 됩니다. 종료가 시작보다 이르면 다음 날로 계산합니다. 시간연가·조퇴·외출은 입력한 시간만큼 차감합니다. 연가 사용량은 8시간을 1일로 환산합니다.</p>
@@ -70,10 +71,11 @@
 <p class="muted">시간 입력 시 근무·야간·연가 값은 자동 계산됩니다. 휴일 증감은 별도로 입력할 수 있습니다.</p></details>
 <label><input type="checkbox" id="temporaryHoliday"> 임시공휴일로 지정</label><button type="button" id="saveHoliday">공휴일 설정 저장</button>
 <div class="actions"><button type="button" id="cancelAdjust">취소</button><button class="primary">변동사항 추가</button></div><p id="adjustStatus" role="status"></p></form></dialog>
-<dialog id="extraDialog" aria-labelledby="extraTitle"><h2 id="extraTitle" tabindex="-1" autofocus>기타 수당 계산기</h2><div class="grid"><label class="date-field">지급기준일<input id="extraDate" type="date" required></label><label>계급<select id="extraRank"></select></label><label>호봉<select id="extraStep"></select></label>
+<dialog id="extraDialog" aria-labelledby="extraTitle"><div class="dialog-heading"><h2 id="extraTitle" tabindex="-1" autofocus>기타 수당 계산기</h2><button type="button" class="dialog-close" data-close="extraDialog" aria-label="창 닫기">×</button></div><div class="grid"><label class="date-field">지급기준일<input id="extraDate" type="date" required></label><label>계급<select id="extraRank"></select></label><label>호봉<select id="extraStep"></select></label>
 <label>근무연수<input id="seniority" type="number" min="0" max="60" step="1"></label>
 <label>연가보상일수<input id="leaveDays" type="number" min="0" max="20" step="0.01" value="0"></label>
 <label>정근수당 지급률<select id="seniorityRate"><option value="auto">자동</option><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="35">35%</option><option value="40">40%</option><option value="45">45%</option><option value="50">50%</option></select></label></div>
+<p id="seniorityPeriod" class="muted" hidden></p>
 <p id="salary" class="salary" aria-live="polite"></p>
 <p class="muted">지급기준일을 선택하면 저장한 이력을 바탕으로 계급·호봉·근무연수를 불러옵니다. 연가보상비는 지급기준일이 속한 해의 12월 31일 기준으로 계산합니다. 연말에 적용할 근무 이력이 없으면 선택한 계급·호봉을 사용합니다. 연가보상일수는 지급 대상으로 확정된 일수를 입력합니다. 정근수당은 지급 자격과 근무기간에 따른 감액 전 예상액입니다.</p>
 <div id="extraResults" class="cards" aria-live="polite"></div><form method="dialog" class="actions"><button>닫기</button></form></dialog>
@@ -130,7 +132,7 @@ function save(){
 }
 const todayInKorea=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
 let kstToday=todayInKorea();
-function profileFor(date){
+function rankProfileFor(date){
  for(let index=state.profiles.length-1;index>=0;index--){
   if(state.profiles[index].effective<=date)return state.profiles[index];
  }
@@ -143,6 +145,33 @@ function baseline(){
  const view=state.view||{};
  const mode=offsets[view.mode]?view.mode:'ddb';
  return {mode,team:Math.min(Number(view.team)||1,offsets[mode].length),rank:rates[view.rank]?view.rank:'소방사'};
+}
+function profileByDate(date,dateOf){
+ let result;
+ let latest='';
+ for(const profile of state.profiles){
+  const effective=dateOf(profile);
+  if(effective&&effective<=date&&effective>=latest){
+   latest=effective;
+   result=profile;
+  }
+ }
+ return result;
+}
+const stepDateOf=profile=>profile.stepDate??profile.effective;
+function stepAt(date,rank){
+ const profile=profileByDate(date,stepDateOf);
+ if(!profile)return undefined;
+ const basis=stepDateOf(profile);
+ const years=Number(date.slice(0,4))-Number(basis.slice(0,4));
+ const completed=years-Number(shiftMonths(basis,years*12)>Date.parse(date));
+ const rankIndex=Object.keys(rates).indexOf(rank);
+ const maximum=salaryTable.filter(row=>row[rankIndex]>0).length;
+ return Math.min(maximum,Number(profile.step)+completed);
+}
+function profileFor(date){
+ const profile=rankProfileFor(date);
+ return profile&&{...profile,step:stepAt(date,profile.rank)};
 }
 const assignment=date=>profileFor(date)||baseline();
 const factor=year=>year==='2027'?1.039:1;
@@ -313,7 +342,7 @@ function renderExtra(){
  }
  const leaveDate=year+'-12-31';
  const leaveProfile=profileFor(leaveDate);
- const leaveRank=leaveProfile?.rank??selectedRank,leaveStep=leaveProfile?.step??selectedStep;
+ const leaveRank=leaveProfile?.rank??selectedRank,leaveStep=stepAt(leaveDate,leaveRank)??selectedStep;
  const leaveSalary=monthlySalary(year,leaveRank,leaveStep);
  const years=read('seniority');
  const autoRate=years<2?10:years<5?20:Math.min(50,years*5);
@@ -338,13 +367,17 @@ function render(){
   $('projectionCalendar').textContent=(year==='2028'?'2028년 기본 공휴일은 한국천문연구원 사전 자료를 사용합니다.':'기본 공휴일은 현행 규정과 달력으로 추정합니다. 선거일 등 추가 휴일은 달력에 직접 등록하세요.')+' 인상률과 임시공휴일은 이 브라우저에 저장됩니다.';
   $('raiseInput').value=projection.raises[year]??'';
  }
- const p=profileFor(month===kstToday.slice(0,7)?kstToday:month+'-01');
+ const today=todayInKorea();
+ const referenceDate=month===today.slice(0,7)?today:month+'-01';
+ const p=profileFor(referenceDate);
+ const service=serviceAt(referenceDate,serviceFor(referenceDate));
  const displayed=p||baseline();
  $('mode').value=displayed.mode;
  populateTeams('mode','team',displayed.team);
  $('rank').value=displayed.rank;
  for(const id of ['mode','team','rank'])$(id).disabled=Boolean(p);
  $('currentProfile').textContent=p?p.rank+' '+p.step+'호봉 · '+(p.mode==='ddb'?'당비비':'주야비비')+' '+p.team+'팀 · '+p.effective+' 적용':'내 근무정보를 등록하면 적용일에 맞춰 근무표를 계산합니다.';
+ if(service)$('currentProfile').textContent+=' · 근속 '+formatService(service);
  if(activeName)$('currentProfile').textContent=activeName+' · '+$('currentProfile').textContent;
  const nav=$('months');nav.replaceChildren();
  for(let i=1;i<=12;i++){const key=month.slice(0,4)+'-'+String(i).padStart(2,'0');const b=document.createElement('button');b.type='button';b.textContent=i+'월';b.setAttribute('aria-pressed',String(key===month));b.onclick=()=>{selectMonth(key);nav.children[i-1].focus();};nav.append(b);}
@@ -391,7 +424,7 @@ function render(){
  if(r.estimate){
   const e=r.estimate;
   const amount=i=>r.mixed||!e.amounts?'미산정':format(i<0?e.total:e.amounts[i])+'원';
-  card(root,'예상 수당 합계',amount(-1),rateCaption(year));
+  card(root,'예상 수당 합계',amount(-1));
   card(root,'시간외근무',amount(0),e.hours+'시간');
   card(root,'야간근무',amount(1),format(Math.floor(e.night/60))+'시간 '+e.night%60+'분');
   card(root,'휴일근무',amount(2),e.holidays+'일');
@@ -432,28 +465,52 @@ function shiftMonths(date,months){
  const maxDay=new Date(Date.UTC(year,month+months,0)).getUTCDate();
  return Date.UTC(year,month-1+months,Math.min(day,maxDay));
 }
-function serviceYearsAt(date,service){
- if(!service||date<service.date)return '';
- const [year,month]=service.date.split('-').map(Number);
- const [targetYear,targetMonth]=date.split('-').map(Number);
- const elapsedMonths=(targetYear-year)*12+targetMonth-month;
- const extraYears=Math.floor((service.months+elapsedMonths)/12);
- const anniversary=shiftMonths(service.date,extraYears*12-service.months)-service.days*86400000;
- return service.years+extraYears-(Date.parse(date)<anniversary?1:0);
+function serviceFor(date){
+ const profile=profileByDate(date,row=>serviceRecord(row)?.date);
+ return profile?serviceRecord(profile):null;
 }
-function fillProfile(date){
- const p=profileFor(date)||baseline();
- $('effective').value=date;
+function serviceAt(date,service){
+ if(!service||date<service.date)return null;
+ if(date===service.date)return service;
+ const day=86400000;
+ const anchor=new Date(Date.parse(service.date)-service.days*day).toISOString().slice(0,10);
+ const [anchorYear,anchorMonth]=anchor.split('-').map(Number);
+ const [year,month]=date.split('-').map(Number);
+ const end=Date.parse(date);
+ let elapsedMonths=(year-anchorYear)*12+month-anchorMonth;
+ if(shiftMonths(anchor,elapsedMonths)>end)elapsedMonths--;
+ const months=service.years*12+service.months+elapsedMonths;
+ return {years:Math.floor(months/12),months:months%12,days:(end-shiftMonths(anchor,elapsedMonths))/day};
+}
+const formatService=service=>service.years+'년 '+service.months+'개월 '+service.days+'일';
+function serviceFromForm(){
+ if(!$('serviceDate').value||['profileYears','profileMonths','profileDays'].some(id=>!$(id).value||!$(id).validity.valid))return null;
+ return {date:$('serviceDate').value,years:read('profileYears'),months:read('profileMonths'),days:read('profileDays')};
+}
+function renderServiceElapsed(){
+ const today=todayInKorea();
+ const duration=serviceAt(today,serviceFromForm());
+ const output=$('serviceElapsed');
+ output.hidden=!duration;
+ output.textContent=duration?'오늘 기준 '+formatService(duration):'';
+}
+function fillProfile(date,record){
+ const p=record??rankProfileFor(date)??baseline();
+ const step=record??profileByDate(date,stepDateOf);
+ const today=todayInKorea();
+ $('effective').value=p.effective??date;
+ $('stepDate').value=step?stepDateOf(step):$('effective').value;
  $('profileMode').value=p.mode;
  populateTeams('profileMode','profileTeam',p.team);
  $('profileRank').value=p.rank;
- updateSteps('profileRank','profileStep',p.step);
- const service=serviceRecord(p);
- $('serviceDate').value=service?.date??kstToday;
- $('serviceDate').max=kstToday;
+ updateSteps('profileRank','profileStep',step?.step);
+ const service=record?serviceRecord(record):serviceFor(today);
+ $('serviceDate').value=service?.date??today;
+ $('serviceDate').max=today;
  $('profileYears').value=service?.years??'';
  $('profileMonths').value=service?.months??0;
  $('profileDays').value=service?.days??0;
+ renderServiceElapsed();
 }
 function renderHistory(){
  const root=$('profileHistory');
@@ -461,13 +518,13 @@ function renderHistory(){
  for(const p of [...state.profiles].reverse()){
   const item=document.createElement('li'),edit=document.createElement('button'),remove=document.createElement('button');
   const service=serviceRecord(p);
-  item.textContent=p.effective+' · '+p.rank+' '+p.step+'호봉 · '+(p.mode==='ddb'?'당비비':'주야비비')+' '+p.team+'팀'+(service?' · '+service.date+' 기준 '+service.years+'년 '+service.months+'개월 '+service.days+'일':'');
+  item.textContent=p.effective+' · '+p.rank+' · '+(p.mode==='ddb'?'당비비':'주야비비')+' '+p.team+'팀 · '+stepDateOf(p)+' 기준 '+p.step+'호봉'+(service?' · '+service.date+' 기준 '+formatService(service):'');
   edit.type=remove.type='button';
-  edit.textContent='수정';edit.onclick=()=>fillProfile(p.effective);
+  edit.textContent='수정';edit.onclick=()=>fillProfile(p.effective,p);
   remove.textContent='삭제';remove.onclick=()=>{
    if(!confirm(p.effective+' 적용 이력을 삭제할까요?'))return;
    state.profiles=state.profiles.filter(row=>row!==p);
-   saveRecordEdit();render();renderHistory();fillProfile($('effective').value);
+   saveRecordEdit();render();renderHistory();fillProfile(todayInKorea());
   };
   item.append(edit,remove);root.append(item);
  }
@@ -476,7 +533,7 @@ function refreshProfileDialog(){
  $('recordName').replaceChildren(...[...records.keys()].map(name=>new Option(name||'기본 기록',name)));
  $('recordName').value=activeName;
  $('newName').value='';
- fillProfile(kstToday.startsWith($('year').value)?kstToday:$('month').value+'-01');
+ fillProfile(todayInKorea());
  renderHistory();
 }
 function switchRecord(name){
@@ -506,11 +563,13 @@ $('recordForm').onsubmit=event=>{
 };
 $('profileMode').onchange=()=>populateTeams('profileMode','profileTeam',$('profileTeam').value);
 $('profileRank').onchange=()=>updateSteps('profileRank','profileStep',$('profileStep').value);
+for(const id of ['serviceDate','profileYears','profileMonths','profileDays'])$(id).addEventListener('input',renderServiceElapsed);
 $('profileForm').onsubmit=e=>{
  e.preventDefault();
  const effective=$('effective').value;
- const service={date:$('serviceDate').value,years:read('profileYears'),months:read('profileMonths'),days:read('profileDays')};
- const profile={effective,mode:$('profileMode').value,team:read('profileTeam'),rank:$('profileRank').value,step:read('profileStep'),years:service.years,service};
+ const service=serviceFromForm();
+ if(!service)return;
+ const profile={effective,stepDate:$('stepDate').value,mode:$('profileMode').value,team:read('profileTeam'),rank:$('profileRank').value,step:read('profileStep'),years:service.years,service};
  state.profiles=[...state.profiles.filter(p=>p.effective!==effective),profile].sort((a,b)=>a.effective.localeCompare(b.effective));
  saveRecordEdit();render();$('profileDialog').close();
 };
@@ -527,8 +586,11 @@ function fillExtra(){
  if(!date||!$('extraDate').validity.valid){renderExtra();return;}
  const p=assignment(date);
  $('extraRank').value=p.rank;
- updateSteps('extraRank','extraStep',p.step);
- $('seniority').value=serviceYearsAt(date,serviceRecord(p));
+ updateSteps('extraRank','extraStep',stepAt(date,p.rank));
+ const service=serviceAt(date,serviceFor(date));
+ $('seniority').value=service?.years??'';
+ $('seniorityPeriod').textContent=service?'지급기준일 기준 '+formatService(service):'';
+ $('seniorityPeriod').hidden=!service;
  renderExtra();
 }
 $('extraDate').onchange=fillExtra;
